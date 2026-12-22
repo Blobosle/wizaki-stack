@@ -1,4 +1,4 @@
-<img width="1536" height="512" alt="banner-1" src="https://github.com/user-attachments/assets/cb4d8dd9-8d0d-421f-af88-5e361203690c" />
+<img width="1536" height="512" alt="banner" src="https://github.com/user-attachments/assets/88234da5-551a-4415-a068-db6d1b5f4d91" />
 
 # wizaki stack
 
