@@ -2,31 +2,32 @@
 
 # wizaki stack
 
-the following are the set of agentic skills built using a bottom-up approach that have proven useful to overcome real development hurdles.
+The following are the set of agent skills built using a bottom-up approach that have proven useful to overcome real development hurdles.
 
-feel free to do whatever you feel like it with these.
+Feel free to do whatever you feel like it with these.
 
-## what the skills?
+## What the skills?
 
 | skills | what it do? |
 |---|---|
-| `propose-design` | given a bounded design to build, it will provide an interface to evaluate, iterate and develop your ideas in an iterative maner. |
+| `propose-design` | Given a bounded design to build, it will provide an interface to evaluate, iterate and develop your ideas in an iterative maner. |
 
-## install
 
-with node.js 22.20 or later, run the command for your agent to install all skills globally.
+## Install
 
-**codex**
+With node.js 22.20 or later, run the command for your agent to install all skills globally.
+
+**Codex**
 
 ```sh
 npx skills add Blobosle/wizaki-stack --skill '*' -a codex -g
 ```
 
-**claude code**
+**Claude Code**
 
 ```sh
 npx skills add Blobosle/wizaki-stack --skill '*' -a claude-code -g
 ```
 
-to install only for one project, remove `-g` and run the command from that project's root.
+To install only for one project, remove `-g` and run the command from that project's root.
 
