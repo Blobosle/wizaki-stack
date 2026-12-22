@@ -1,10 +1,9 @@
 import { defineConfig, normalizePath } from 'vite'
 import { join, relative } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { entries, prototypeMarker } from './entries.mjs'
-import { feedback } from './favorites.mjs'
+import { entries, prototypeMarker } from './entries.ts'
+import { feedback } from './favorites.ts'
 
-const root = fileURLToPath(new URL('.', import.meta.url))
+const root = import.meta.dirname
 const marker = prototypeMarker(root)
 const input = entries(root).map(page => join(root, page))
 

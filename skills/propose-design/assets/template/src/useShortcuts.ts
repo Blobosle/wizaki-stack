@@ -1,5 +1,5 @@
 import {useLayoutEffect, useRef, type RefObject} from 'react'
-import {focusSection, shortcut} from './shortcuts.mjs'
+import {focusSection, shortcut} from './shortcuts'
 
 export function useShortcuts(
   frame: RefObject<HTMLIFrameElement|null>,

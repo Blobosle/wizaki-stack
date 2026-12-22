@@ -1,7 +1,8 @@
-import { entries, prototypeMarker } from './entries.mjs'
+import { entries, prototypeMarker } from './entries.ts'
 
-if (!process.argv[2]) throw Error('Usage: npm run verify -- <dev-server-url>')
-const base = new URL(process.argv[2])
+const address = process.argv[2]
+if (!address) throw Error('Usage: npm run verify -- <dev-server-url>')
+const base = new URL(address)
 const root = process.cwd()
 const marker = prototypeMarker(root)
 for (const page of entries(root).reverse()) {

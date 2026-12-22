@@ -34,7 +34,7 @@ function DesignName({text}: {text:string}) {
 
 function ProposalGrid({view, favorites, jump, close}: {
   view:View
-  favorites:number[]
+  favorites:ReadonlySet<number>
   jump:(position:number) => void
   close:() => void
 }) {
@@ -61,7 +61,7 @@ function ProposalGrid({view, favorites, jump, close}: {
         </div>
         <button aria-current={index===i} onClick={()=>jump(i)}>
           <span>{item.id} · {item.name}</span>
-          {favorites.includes(item.id) && <span aria-label="Marked">★</span>}
+          {favorites.has(item.id) && <span aria-label="Marked">★</span>}
         </button>
       </div>)}
       {!items.length && <p>{marked ? 'No marked designs yet.' : 'No designs yet.'}</p>}
@@ -75,7 +75,7 @@ export function Switcher({frame, view, marks, navigate}: Props) {
   const open = panel === 'menu'
   const {items, current, index, marked} = view
   const {favorites, busy, error, setMarked} = marks
-  const saved = current && favorites.includes(current.id)
+  const saved = current && favorites.has(current.id)
   const title = current ? current.id+' · '+current.name : 'Designs'
 
   function go(path:string) {
@@ -134,7 +134,7 @@ export function Switcher({frame, view, marks, navigate}: Props) {
           if (first) go('/'+first.id)
         }}>
           {rounds.map(r=><option key={r} value={r}>Round {r}</option>)}
-          <option value="marked">Marked · {favorites.length}</option>
+          <option value="marked">Marked · {favorites.size}</option>
         </select>
       </label>
       {items.map((item,i)=><button key={item.id} aria-current={index===i} onClick={()=>jump(i)}>

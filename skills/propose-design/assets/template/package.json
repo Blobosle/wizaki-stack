@@ -4,15 +4,16 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
-    "verify": "node verify.mjs",
-    "test": "node --test tests/*.test.mjs"
+    "build": "tsc && tsc -p tsconfig.node.json && vite build",
+    "verify": "node verify.ts",
+    "test": "node --test tests/*.test.ts"
   },
   "dependencies": {
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },
   "devDependencies": {
+    "@types/node": "^22.20.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "typescript": "~5.9.3",

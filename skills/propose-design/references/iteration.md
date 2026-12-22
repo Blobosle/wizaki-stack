@@ -16,7 +16,7 @@ If a shared section comes first, put `data-iteration-focus` and `tabindex="-1"` 
 
 Use any Vite-compatible client framework. Default to the product framework when compatible, otherwise use React and explain the choice. Ask before substituting an explicitly requested unsupported framework.
 
-All entries share one Vite server and build. Tell the coordinator which runtimes and compilers your entry requires. The coordinator installs them in the prototype root and registers any required plugins in its `vite.config.mjs`. For example, Vue single-file components require `@vitejs/plugin-vue` alongside `vue`. Scope transforms to the relevant files, preserve the shell's React JSX settings, HTML inputs and feedback plugin, and add framework-specific checks where `tsc` lacks coverage.
+All entries share one Vite server and build. Tell the coordinator which runtimes and compilers your entry requires. The coordinator installs them in the prototype root and registers any required plugins in its `vite.config.ts`. For example, Vue single-file components require `@vitejs/plugin-vue` alongside `vue`. Scope transforms to the relevant files, preserve the shell's React JSX settings, HTML inputs and feedback plugin, and add framework-specific checks where `tsc` lacks coverage.
 
 ## Navigation
 

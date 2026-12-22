@@ -1,4 +1,4 @@
-import test from 'node:test'
+import test, { type TestContext } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -7,13 +7,13 @@ import { execFile } from 'node:child_process'
 import { createServer } from 'node:http'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
-import { entries } from '../entries.mjs'
+import { entries } from '../entries.ts'
 
-function fixture(t) {
+function fixture(t:TestContext) {
   const root = mkdtempSync(join(tmpdir(), 'entries-'))
   t.after(() => rmSync(root, {recursive:true, force:true}))
   writeFileSync(join(root, 'index.html'), '<title>Shell</title>')
-  function add(folder, meta = {}, html = true) {
+  function add(folder:string, meta:Record<string,unknown> | null = {}, html = true) {
     const dir = join(root, 'iterations', folder)
     mkdirSync(dir, {recursive:true})
     if (html) writeFileSync(join(dir, 'index.html'), '<button>Design</button>')
@@ -65,10 +65,12 @@ test('verify rejects HTTP 200 serving the shell in place of a design', async t =
     res.setHeader('Content-Type', 'text/html')
     res.end('<title>Shell</title><!-- entry: index.html -->')
   })
-  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
-  t.after(() => server.close())
-  const script = fileURLToPath(new URL('../verify.mjs', import.meta.url))
-  const base = 'http://127.0.0.1:' + server.address().port
+  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
+  t.after(() => { server.close() })
+  const script = fileURLToPath(new URL('../verify.ts', import.meta.url))
+  const address = server.address()
+  assert(address && typeof address !== 'string')
+  const base = 'http://127.0.0.1:' + address.port
   await assert.rejects(promisify(execFile)(process.execPath, [script, base], {cwd:root}),
-    error => /001.*index\.html/.test(error.stderr))
+    {stderr:/001.*index\.html/})
 })

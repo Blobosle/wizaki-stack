@@ -1,17 +1,18 @@
 /**
- * @template {{id:number,round:number}} T
- * @param {T[]} all Sorted by permanent ID.
- * @param {number[]} favorites
- * @param {string} path
- * @param {number} [selectedId] Marked design selected during a save.
+ * @param all Sorted by permanent ID.
+ * @param selectedId Marked design selected during a save.
  */
-export function resolveView(all, favorites, path, selectedId) {
+export function resolveView<T extends {id:number, round:number}>(
+  all: readonly T[],
+  favorites: ReadonlySet<number>,
+  path: string,
+  selectedId?: number
+) {
   const marked = path.startsWith('/marked/')
   const number = Number(path.split('/').at(-1))
   let items
   if (marked) {
-    const ids = new Set(favorites)
-    items = all.filter(item => ids.has(item.id))
+    items = all.filter(item => favorites.has(item.id))
   } else {
     const linked = number > 0 ? all.find(item => item.id === number) : undefined
     const round = linked?.round ?? all.reduce((latest, item) => Math.max(latest, item.round), 0)
@@ -22,5 +23,5 @@ export function resolveView(all, favorites, path, selectedId) {
     : items.findIndex(item => item.id === number)
   const selected = marked && selectedId !== undefined ? items.findIndex(item => item.id === selectedId) : -1
   const index = selected >= 0 ? selected : Math.max(0, Math.min(requested, items.length - 1))
-  return {marked, items, index, current: items[index]}
+  return {marked, items, index, current: items.at(index)}
 }

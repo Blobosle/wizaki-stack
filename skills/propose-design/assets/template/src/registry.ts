@@ -1,6 +1,6 @@
-import type {resolveView} from './routes.mjs'
+import type {resolveView} from './routes'
+import type {Metadata} from '../contracts'
 
-type Metadata = {name:string, round:number, parent:number|null}
 const files = import.meta.glob<Metadata>('../iterations/*/metadata.json', {eager:true, import:'default'})
 
 export const designs = Object.entries(files).map(([path, metadata]) => {

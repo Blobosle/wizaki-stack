@@ -43,7 +43,7 @@ Default to five designs per new round. Infer the framework and tools unless spec
 
 ## Prepare the exploration
 
-For a new project run `node "<skill-directory>/scripts/init.mjs" "<absolute-destination>"` using the directory containing this file. Run `npm ci` there. If the target is nonempty and unrelated, offer a new sibling path. Never overwrite it.
+For a new project run `node "<skill-directory>/scripts/init.mts" "<absolute-destination>"` using the directory containing this file. Run `npm ci` there. If the target is nonempty and unrelated, offer a new sibling path. Never overwrite it.
 
 For an existing project read its iterations and .iterate/favorites.json if present. Never reinitialize. Keep all existing designs, IDs and shared resources intact. Append the next round using the highest existing round plus one. Allocate sequential IDs above the highest existing directory number. Review every previous proposal before adding distinct directions.
 

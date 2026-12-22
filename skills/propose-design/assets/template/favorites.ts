@@ -1,21 +1,21 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import type { PreviewServer, ViteDevServer } from 'vite'
+import { isFavoriteEdit, isFavorites } from './contracts.ts'
 
-const validId = id => Number.isSafeInteger(id) && id > 0
-
-function readFavorites(file) {
-  let ids
+function readFavorites(file:string) {
+  let ids:unknown
   try {
     ids = JSON.parse(readFileSync(file, 'utf8'))
   } catch (error) {
-    if (error.code === 'ENOENT') return new Set()
+    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return new Set<number>()
     throw error
   }
-  if (!Array.isArray(ids) || !ids.every(validId)) throw Error('Invalid favorites')
+  if (!isFavorites(ids)) throw Error('Invalid favorites')
   return new Set(ids)
 }
 
-export function feedback(server) {
+export function feedback(server:ViteDevServer | PreviewServer) {
   const folder = join(server.config.root, '.iterate')
   const file = join(folder, 'favorites.json')
   server.middlewares.use('/__favorites', async (req, res) => {
@@ -30,10 +30,10 @@ export function feedback(server) {
         body += chunk
         if (body.length > 65536) return res.writeHead(413).end()
       }
-      let edit
+      let edit:unknown
       try { edit = JSON.parse(body) }
       catch { return res.writeHead(400).end() }
-      if (!validId(edit?.id) || typeof edit.marked !== 'boolean') return res.writeHead(400).end()
+      if (!isFavoriteEdit(edit)) return res.writeHead(400).end()
 
       // Keep the read through rename synchronous so another tab cannot interleave its edit.
       const ids = readFavorites(file)

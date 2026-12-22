@@ -7,36 +7,41 @@ import { promisify } from 'node:util'
 import { createRequire } from 'node:module'
 
 const cwd = mkdtempSync(join(tmpdir(), 'iteration-test-'))
-const initializer = join(import.meta.dirname, '../skills/propose-design/scripts/init.mjs')
+const initializer = join(import.meta.dirname, '../skills/propose-design/scripts/init.mts')
 const fixtures = join(import.meta.dirname, 'fixtures')
 const init = () => execFileSync(process.execPath, [initializer, cwd], {stdio:'pipe'})
 init()
 assert.throws(init)
 assert(!existsSync(join(cwd,'iterations/001')))
-const npm = (...args) => execFileSync('npm', args, {cwd,stdio:'inherit'})
+const npm = (...args:string[]) => execFileSync('npm', args, {cwd,stdio:'inherit'})
 const deps = process.env.TEST_MODULES
 if (deps) symlinkSync(deps, join(cwd,'node_modules'))
 else npm('ci')
 npm('test')
 npm('run','build')
 cpSync(join(fixtures, '001/metadata.json'), join(cwd,'iterations/001/metadata.json'))
-assert.throws(() => execFileSync('npm',['run','build'],{cwd,stdio:'pipe'}),
-  error => error.stderr.toString().includes('001') && error.stderr.toString().includes('index.html'))
+assert.throws(() => execFileSync('npm',['run','build'],{cwd,stdio:'pipe',encoding:'utf8'}),
+  {stderr:/001.*index\.html/})
 cpSync(fixtures, join(cwd,'iterations'), {recursive:true,filter:path=>!deps || !path.endsWith('/002')})
 if (!deps) npm('install','--no-save','vue@3')
 npm('run','build')
 assert(existsSync(join(cwd,'dist/iterations/003/index.html')))
 const local = createRequire(join(cwd,'package.json'))
-const {createServer} = await import(local.resolve('vite'))
+const {createServer}:typeof import('vite') = await import(local.resolve('vite'))
 const server = await createServer({root:cwd,server:{port:0}})
 await server.listen()
 try {
-  const base = server.resolvedUrls.local[0]
+  const base = server.resolvedUrls?.local[0]
+  assert(base)
   await promisify(execFile)('npm',['run','verify','--',base],{cwd})
   const url = base+'__favorites'
-  const get = async () => (await fetch(url)).json()
+  async function get() {
+    const ids:unknown = await (await fetch(url)).json()
+    assert(Array.isArray(ids))
+    return ids
+  }
   assert.deepEqual(await get(), [])
-  const put = body => fetch(url,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+  const put = (body:unknown) => fetch(url,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
   assert.equal((await put(['bad'])).status,400)
   assert.equal((await put([1])).status,400)
   const responses = await Promise.all([1,3].map(id => put({id, marked:true})))
@@ -44,10 +49,10 @@ try {
   assert.deepEqual((await get()).sort(),[1,3])
   assert.equal((await put({id:3, marked:false})).ok,true)
   assert.deepEqual(await get(),[1])
-  assert.deepEqual(JSON.parse(readFileSync(join(cwd,'.iterate/favorites.json'))),[1])
+  assert.deepEqual(JSON.parse(readFileSync(join(cwd,'.iterate/favorites.json'),'utf8')),[1])
   assert.equal((await fetch(base+'marked/1')).ok,true)
   if (process.env.PLAYWRIGHT) {
-    const {chromium} = local(process.env.PLAYWRIGHT)
+    const {chromium}:typeof import('playwright') = local(process.env.PLAYWRIGHT)
     const browser = await chromium.launch({executablePath:process.env.CHROMIUM})
     try {
       const page = await browser.newPage({viewport:{width:375,height:700}})
@@ -58,7 +63,7 @@ try {
       await frame.getByRole('button').waitFor()
       const gridButton = page.getByRole('button',{name:'View design grid'})
       const grid = page.getByRole('dialog')
-      const previews = () => grid.locator('iframe').evaluateAll(nodes => nodes.map(node => node.title))
+      const previews = () => grid.locator('iframe').evaluateAll(nodes => nodes.map(node => node.getAttribute('title')))
       await gridButton.click()
       await grid.getByRole('heading',{name:'Round 2'}).waitFor()
       assert.deepEqual(await previews(),deps ? ['Plain'] : ['Second','Plain'])

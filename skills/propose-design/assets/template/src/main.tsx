@@ -1,7 +1,7 @@
 import {useEffect, useEffectEvent, useRef, useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {designs} from './registry'
-import {resolveView} from './routes.mjs'
+import {resolveView} from './routes'
 import {Switcher} from './Switcher'
 import {useFavorites} from './useFavorites'
 

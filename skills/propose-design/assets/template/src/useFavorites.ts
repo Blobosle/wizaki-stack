@@ -1,25 +1,27 @@
 import {useCallback, useEffect, useRef, useState} from 'react'
 import {designs} from './registry'
+import {isFavorites, type FavoriteEdit} from '../contracts'
 
 const designIds = new Set(designs.map(item => item.id))
 
 export function useFavorites() {
-  const [favorites, setFavorites] = useState<number[]>([])
+  const [favorites, setFavorites] = useState(() => new Set<number>())
   const [busy, setBusy] = useState(true)
   const [error, setError] = useState(false)
   const channel = useRef<BroadcastChannel | null>(null)
   const pending = useRef(Promise.resolve())
 
   // Keep refreshes in order with writes, even when another tab edits during a save.
-  const sync = useCallback((edit?:{id:number, marked:boolean}) => {
+  const sync = useCallback((edit?:FavoriteEdit) => {
     pending.current = pending.current.then(async () => {
       try {
         const response = await fetch('/__favorites', edit && {
           method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(edit)
         })
         if (!response.ok) throw Error('Favorites unavailable')
-        const ids:number[] = await response.json()
-        setFavorites(ids.filter(id => designIds.has(id)))
+        const ids:unknown = await response.json()
+        if (!isFavorites(ids)) throw Error('Invalid favorites')
+        setFavorites(new Set(ids.filter(id => designIds.has(id))))
         setError(false)
         if (edit) channel.current?.postMessage('changed')
       } catch {
