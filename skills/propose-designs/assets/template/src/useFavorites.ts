@@ -21,7 +21,12 @@ export function useFavorites() {
         if (!response.ok) throw Error('Favorites unavailable')
         const ids:unknown = await response.json()
         if (!isFavorites(ids)) throw Error('Invalid favorites')
-        setFavorites(new Set(ids.filter(id => designIds.has(id))))
+        const next = new Set(ids.filter(id => designIds.has(id)))
+        setFavorites(previous => {
+          if (previous.size !== next.size) return next
+          for (const id of next) if (!previous.has(id)) return next
+          return previous
+        })
         setError(false)
         if (edit) channel.current?.postMessage('changed')
       } catch {

@@ -96,7 +96,7 @@ export function Switcher({frame, view, marks, navigate}: Props) {
     setPanel(null)
   }
 
-  useShortcuts(frame, move, () => setPanel(null), toggleHidden)
+  useShortcuts(current?.id, frame, move, () => setPanel(null), toggleHidden)
   useEffect(() => {
     if (!open) return
     const close = (event:Event) => {

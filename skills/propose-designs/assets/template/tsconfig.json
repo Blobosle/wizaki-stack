@@ -2,6 +2,7 @@
   "compilerOptions":{
     "target":"ES2022","module":"ESNext","moduleResolution":"Bundler",
     "jsx":"react-jsx","strict":true,"noEmit":true,"allowJs":true,
+    "incremental":true,"tsBuildInfoFile":".iterate/web.tsbuildinfo",
     "types":["vite/client"],"skipLibCheck":true
   },
   "include":["src","iterations","shared"]
