@@ -1,4 +1,4 @@
-import {useEffect, useState, type RefObject} from 'react'
+import {useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject} from 'react'
 import {designs, rounds, type View} from './registry'
 import type {useFavorites} from './useFavorites'
 import {useShortcuts} from './useShortcuts'
@@ -11,12 +11,35 @@ type Props = {
   navigate: (path:string) => void
 }
 
+function DesignName({text}: {text:string}) {
+  const label = useRef<HTMLSpanElement>(null)
+  const [overflow, setOverflow] = useState(0)
+
+  useLayoutEffect(() => {
+    const node = label.current!
+    const measure = () => setOverflow(node.scrollWidth - node.clientWidth)
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [])
+
+  const motion = {
+    '--offset':-overflow+'px',
+    animationDuration:Math.max(0.5, overflow / 48)+'s'
+  } as CSSProperties
+  return <strong className={styles.name} tabIndex={overflow ? 0 : undefined} data-full={overflow ? text : undefined}>
+    <span ref={label} style={motion}>{text}</span>
+  </strong>
+}
+
 export function Switcher({frame, view, marks, navigate}: Props) {
   const [hidden, setHidden] = useState(false)
   const [open, setOpen] = useState(false)
   const {items, current, index, marked} = view
   const {favorites, busy, error, setMarked} = marks
   const saved = current && favorites.includes(current.id)
+  const title = current ? current.id+' · '+current.name : 'Designs'
 
   function go(path:string) {
     navigate(path)
@@ -49,7 +72,7 @@ export function Switcher({frame, view, marks, navigate}: Props) {
   if (hidden) return <button className={styles.restore} onClick={toggleHidden}>Show designs</button>
   return <nav aria-label="Designs">
     <button disabled={items.length<2} aria-label="Previous" onClick={()=>move(-1)}>‹</button>
-    <strong>{current ? current.id+' · '+current.name : 'Designs'}</strong>
+    <DesignName key={title} text={title}/>
     <button disabled={items.length<2} aria-label="Next" onClick={()=>move(1)}>›</button>
     {current && <label title="Mark design">
       <input type="checkbox" aria-label="Mark design" disabled={busy||error}

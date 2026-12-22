@@ -7,7 +7,9 @@ import { promisify } from 'node:util'
 import { createRequire } from 'node:module'
 
 const cwd = mkdtempSync(join(tmpdir(), 'iteration-test-'))
-const init = () => execFileSync(process.execPath, ['scripts/init.mjs', cwd], {stdio:'pipe'})
+const initializer = join(import.meta.dirname, '../skills/propose-design/scripts/init.mjs')
+const fixtures = join(import.meta.dirname, 'fixtures')
+const init = () => execFileSync(process.execPath, [initializer, cwd], {stdio:'pipe'})
 init()
 assert.throws(init)
 assert(!existsSync(join(cwd,'iterations/001')))
@@ -15,11 +17,12 @@ const npm = (...args) => execFileSync('npm', args, {cwd,stdio:'inherit'})
 const deps = process.env.TEST_MODULES
 if (deps) symlinkSync(deps, join(cwd,'node_modules'))
 else npm('ci')
+npm('test')
 npm('run','build')
-cpSync('tests/fixtures/001/metadata.json', join(cwd,'iterations/001/metadata.json'))
+cpSync(join(fixtures, '001/metadata.json'), join(cwd,'iterations/001/metadata.json'))
 assert.throws(() => execFileSync('npm',['run','build'],{cwd,stdio:'pipe'}),
   error => error.stderr.toString().includes('001') && error.stderr.toString().includes('index.html'))
-cpSync('tests/fixtures', join(cwd,'iterations'), {recursive:true,filter:path=>!deps || !path.endsWith('/002')})
+cpSync(fixtures, join(cwd,'iterations'), {recursive:true,filter:path=>!deps || !path.endsWith('/002')})
 if (!deps) npm('install','--no-save','vue@3')
 npm('run','build')
 assert(existsSync(join(cwd,'dist/iterations/003/index.html')))

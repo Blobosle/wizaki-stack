@@ -5,8 +5,22 @@ nav, section, .restore, aside {
   transform:translateX(-50%); border-radius:28px; background:#20211f; color:white;
   box-shadow:0 4px 22px #0003; border:1px solid #ffffff24; padding:5px;
 }
-nav { display:flex; align-items:center; max-width:calc(100vw - 32px) }
-strong { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:500; padding:0 6px }
+nav { display:flex; align-items:center; box-sizing:border-box; width:min(336px,100vw - 24px) }
+.name { flex:1; min-width:0; margin:0 6px; overflow:hidden; text-align:center; font-weight:500; line-height:36px }
+.name span { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.name:focus-visible { outline:2px solid #ffce75; border-radius:6px }
+@media (prefers-reduced-motion:no-preference) {
+  .name[data-full]:is(:hover,:focus-visible) span {
+    overflow:visible; text-overflow:clip; animation:reveal 0s linear 300ms forwards;
+  }
+  @keyframes reveal { to { transform:translateX(var(--offset)) } }
+}
+@media (prefers-reduced-motion:reduce) {
+  .name[data-full]:is(:hover,:focus-visible)::after {
+    content:attr(data-full); position:absolute; bottom:calc(100% + 8px); left:0; right:0;
+    background:#20211f; border-radius:12px; padding:10px; line-height:1.4; overflow-wrap:anywhere;
+  }
+}
 button, nav > label { position:relative; display:grid; place-items:center; flex:none; cursor:pointer;
   color:inherit; background:none; font:22px system-ui; width:36px; height:36px; border:0; border-radius:50% }
 button:hover, button[aria-current=true], nav > label:hover { background:#ffffff20 }
