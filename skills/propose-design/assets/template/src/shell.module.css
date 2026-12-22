@@ -5,22 +5,27 @@ nav, section, .restore, aside {
   transform:translateX(-50%); border-radius:28px; background:#20211f; color:white;
   box-shadow:0 4px 22px #0003; border:1px solid #ffffff24; padding:5px;
 }
-nav { display:flex; align-items:center; box-sizing:border-box; width:min(336px,100vw - 24px) }
-.name { flex:1; min-width:0; margin:0 6px; overflow:hidden; text-align:center; font-weight:500; line-height:36px }
-.name span { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
-.name[data-full] { text-align:left }
+nav {
+  display:flex; align-items:center; width:max-content;
+  /* Four controls, title margins, and the navbar padding and border. */
+  --controls:calc(4 * 36px + 24px);
+  --available:calc(100vw - 24px - var(--controls));
+  --resting:min(336px - var(--controls),var(--available));
+}
+.name {
+  position:relative; display:grid; align-items:center; min-height:36px; margin:0 6px;
+  width:var(--resting); overflow:hidden; font-weight:500; line-height:20px; text-align:center;
+}
+.measure { position:absolute; visibility:hidden; width:var(--resting); white-space:nowrap; overflow:hidden }
+.title { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.name[tabindex] { text-align:left; --expanded:min(var(--full-width),var(--available)) }
+.name[tabindex]:is(:hover,:focus-visible) { width:var(--expanded) }
+.name[tabindex]:is(:hover,:focus-visible) .title {
+  width:var(--expanded); white-space:normal; overflow-wrap:anywhere;
+}
 .name:focus-visible { outline:2px solid #ffce75; border-radius:6px }
 @media (prefers-reduced-motion:no-preference) {
-  .name[data-full]:is(:hover,:focus-visible) span {
-    overflow:visible; text-overflow:clip; animation:reveal var(--duration) linear 300ms forwards;
-  }
-  @keyframes reveal { to { transform:translateX(var(--offset)) } }
-}
-@media (prefers-reduced-motion:reduce) {
-  .name[data-full]:is(:hover,:focus-visible)::after {
-    content:attr(data-full); position:absolute; bottom:calc(100% + 8px); left:0; right:0;
-    background:#20211f; border-radius:12px; padding:10px; line-height:1.4; overflow-wrap:anywhere;
-  }
+  .name { transition:width 240ms cubic-bezier(.2,.75,.25,1) }
 }
 button, nav > label { position:relative; display:grid; place-items:center; flex:none; cursor:pointer;
   color:inherit; background:none; font:22px system-ui; width:36px; height:36px; border:0; border-radius:50% }

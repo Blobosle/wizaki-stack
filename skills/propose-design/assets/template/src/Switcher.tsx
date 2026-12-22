@@ -12,30 +12,67 @@ type Props = {
 }
 
 function DesignName({text}: {text:string}) {
-  const label = useRef<HTMLSpanElement>(null)
-  const [overflow, setOverflow] = useState(0)
+  const measure = useRef<HTMLSpanElement>(null)
+  const [fullWidth, setFullWidth] = useState(0)
 
   useLayoutEffect(() => {
-    const node = label.current!
-    const measure = () => setOverflow(node.scrollWidth - node.clientWidth)
-    measure()
-    const observer = new ResizeObserver(measure)
+    // Measure against the resting width even while the visible title expands.
+    const node = measure.current!
+    const update = () => setFullWidth(node.scrollWidth > node.clientWidth ? node.scrollWidth + 1 : 0)
+    update()
+    const observer = new ResizeObserver(update)
     observer.observe(node)
     return () => observer.disconnect()
   }, [])
 
-  const motion = {
-    '--offset':-overflow+'px',
-    '--duration':Math.max(0.5, overflow / 48)+'s'
-  } as CSSProperties
-  return <strong className={styles.name} tabIndex={overflow ? 0 : undefined} data-full={overflow ? text : undefined}>
-    <span ref={label} style={motion}>{text}</span>
+  return <strong className={styles.name} tabIndex={fullWidth ? 0 : undefined}
+    style={{'--full-width':fullWidth+'px'} as CSSProperties}>
+    <span ref={measure} aria-hidden="true" className={styles.measure}>{text}</span>
+    <span className={styles.title}>{text}</span>
   </strong>
+}
+
+function ProposalGrid({view, favorites, jump, close}: {
+  view:View
+  favorites:number[]
+  jump:(position:number) => void
+  close:() => void
+}) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const {items, current, index, marked} = view
+
+  useLayoutEffect(() => {
+    const element = dialog.current!
+    element.showModal()
+    return () => element.close()
+  }, [])
+
+  return <dialog ref={dialog} className={styles.gallery} aria-labelledby="grid-title"
+    onClose={close} onClick={event=>{if (event.target === event.currentTarget) close()}}>
+    <header>
+      <h2 id="grid-title">{marked ? 'Marked designs' : current ? 'Round '+current.round : 'Designs'}</h2>
+      <span>{items.length}</span>
+      <button aria-label="Close grid" onClick={close}>×</button>
+    </header>
+    <div className={styles.grid}>
+      {items.map((item,i)=><div key={item.id} className={styles.tile}>
+        <div className={styles.preview} inert>
+          <iframe src={item.src} title={item.name} loading="lazy" tabIndex={-1}/>
+        </div>
+        <button aria-current={index===i} onClick={()=>jump(i)}>
+          <span>{item.id} · {item.name}</span>
+          {favorites.includes(item.id) && <span aria-label="Marked">★</span>}
+        </button>
+      </div>)}
+      {!items.length && <p>{marked ? 'No marked designs yet.' : 'No designs yet.'}</p>}
+    </div>
+  </dialog>
 }
 
 export function Switcher({frame, view, marks, navigate}: Props) {
   const [hidden, setHidden] = useState(false)
-  const [open, setOpen] = useState(false)
+  const [panel, setPanel] = useState<'menu'|'grid'|null>(null)
+  const open = panel === 'menu'
   const {items, current, index, marked} = view
   const {favorites, busy, error, setMarked} = marks
   const saved = current && favorites.includes(current.id)
@@ -43,7 +80,7 @@ export function Switcher({frame, view, marks, navigate}: Props) {
 
   function go(path:string) {
     navigate(path)
-    setOpen(false)
+    setPanel(null)
   }
 
   function jump(position:number) {
@@ -56,14 +93,14 @@ export function Switcher({frame, view, marks, navigate}: Props) {
 
   function toggleHidden() {
     setHidden(value => !value)
-    setOpen(false)
+    setPanel(null)
   }
 
-  useShortcuts(frame, move, () => setOpen(false), toggleHidden)
+  useShortcuts(frame, move, () => setPanel(null), toggleHidden)
   useEffect(() => {
     if (!open) return
     const close = (event:Event) => {
-      if (event.target instanceof Element && !event.target.closest('nav')) setOpen(false)
+      if (event.target instanceof Element && !event.target.closest('nav')) setPanel(null)
     }
     document.addEventListener('pointerdown', close)
     return () => document.removeEventListener('pointerdown', close)
@@ -71,6 +108,14 @@ export function Switcher({frame, view, marks, navigate}: Props) {
 
   if (hidden) return <button className={styles.restore} onClick={toggleHidden}>Show designs</button>
   return <nav aria-label="Designs">
+    <button aria-label="View design grid" title="View design grid" aria-haspopup="dialog"
+      onClick={()=>setPanel('grid')}>
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+        <rect x="2" y="2" width="6" height="6" rx="1.25"/><rect x="12" y="2" width="6" height="6" rx="1.25"/>
+        <rect x="2" y="12" width="6" height="6" rx="1.25"/><rect x="12" y="12" width="6" height="6" rx="1.25"/>
+      </svg>
+    </button>
+    {panel === 'grid' && <ProposalGrid view={view} favorites={favorites} jump={jump} close={()=>setPanel(null)}/>}
     <button disabled={items.length<2} aria-label="Previous" onClick={()=>move(-1)}>‹</button>
     <DesignName key={title} text={title}/>
     <button disabled={items.length<2} aria-label="Next" onClick={()=>move(1)}>›</button>
@@ -79,7 +124,7 @@ export function Switcher({frame, view, marks, navigate}: Props) {
         checked={saved} onChange={()=>setMarked(current.id, !saved)}/>
       <span>{saved?'★':'☆'}</span>
     </label>}
-    <button aria-label="More" aria-expanded={open} onClick={()=>setOpen(!open)}>⋮</button>
+    <button aria-label="More" aria-expanded={open} onClick={()=>setPanel(open ? null : 'menu')}>⋮</button>
     {open && <section>
       <label>Collection
         <select value={marked?'marked':current?.round ?? ''} onChange={event=>{
