@@ -10,7 +10,7 @@ Feel free to do whatever you feel like it with these.
 
 | skills | what it do? | focus |
 |---|---|---|
-| `propose-design` | Given a bounded design to build, it will provide an interface to evaluate, iterate and develop your ideas in an isolated environment. | UI/UX and frontend development |
+| `propose-designs` | Given a bounded design to build, it will provide an interface to evaluate, iterate and develop your ideas in an isolated environment. | UI/UX and frontend development |
 
 
 ## Install
@@ -30,8 +30,3 @@ npx skills add Blobosle/wizaki-stack --skill '*' -a claude-code -g
 ```
 
 To install only for one project, remove `-g` and run the command from that project's root.
-
-## Development
-
-See the [propose-design development guide](skills/propose-design/README.md) for tests and typechecking.
-

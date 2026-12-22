@@ -1,9 +1,9 @@
 ---
-name: propose-design
+name: propose-designs
 description: Propose and compare interactive design alternatives, then refine selected designs. Called manually by the user.
 ---
 
-# Propose design
+# Propose designs
 
 Keep production read-only. Work only inside the chosen prototype. Never edit the installed template or use test fixtures as design references. Use this workflow independently of other design skills.
 

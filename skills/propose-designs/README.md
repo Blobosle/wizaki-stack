@@ -1,6 +1,6 @@
-# Developing propose-design
+# Developing propose-designs
 
-Run these commands from `skills/propose-design/` with Node.js 22.20 or later.
+Run these commands from `skills/propose-designs/` with Node.js 22.20 or later.
 
 ## Smoke test
 
