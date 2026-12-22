@@ -1,0 +1,24 @@
+body { margin:0; font:14px system-ui; color:#272724; background:#faf9f6 }
+iframe, main { display:grid; place-items:center; width:100%; height:100dvh; border:0 }
+nav, section, .restore, aside {
+  position:fixed; bottom:max(18px,env(safe-area-inset-bottom)); left:50%;
+  transform:translateX(-50%); border-radius:28px; background:#20211f; color:white;
+  box-shadow:0 4px 22px #0003; border:1px solid #ffffff24; padding:5px;
+}
+nav { display:flex; align-items:center; max-width:calc(100vw - 32px) }
+strong { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:500; padding:0 6px }
+button, nav > label { position:relative; display:grid; place-items:center; flex:none; cursor:pointer;
+  color:inherit; background:none; font:22px system-ui; width:36px; height:36px; border:0; border-radius:50% }
+button:hover, button[aria-current=true], nav > label:hover { background:#ffffff20 }
+button:disabled { opacity:.4; cursor:default }
+input { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%; margin:0 }
+input:checked + span { color:#ffd476 }
+label:focus-within { outline:2px solid #ffce75 }
+section { position:absolute; bottom:60px; width:min(288px,80vw); border-radius:16px;
+  padding:10px; max-height:65dvh; overflow:auto }
+section label { display:flex; justify-content:space-between; align-items:center; padding:8px }
+select { font:inherit; color:inherit; background:#383937; border:none; padding:6px; border-radius:6px }
+section button, .restore, aside { font:14px system-ui; width:100%; height:auto; padding:10px; border-radius:10px; text-align:left; justify-items:start }
+small { display:block; color:#ccc; padding:12px 10px 4px }
+.restore, aside { width:max-content }
+aside { bottom:84px }
