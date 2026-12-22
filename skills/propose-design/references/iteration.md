@@ -21,3 +21,5 @@ All entries share one Vite server and build. Tell the coordinator which runtimes
 ## Navigation
 
 The shell opens the latest round at /. Direct links use /ID. The Marked collection uses /marked/N where N is the one-based position sorted by ID across rounds. Read permanent IDs from .iterate/favorites.json. Use the three-dot menu for collection selection, jumps and hiding. Alt+Shift+Left or Right cycles designs. Alt+Shift+H toggles the switcher.
+
+The grid button opens previews of the selected round or Marked collection. Select a preview to open that design or press Escape to return to the current one.

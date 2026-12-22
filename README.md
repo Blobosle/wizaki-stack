@@ -1,30 +1,32 @@
 <img width="1536" height="512" alt="banner-1" src="https://github.com/user-attachments/assets/cb4d8dd9-8d0d-421f-af88-5e361203690c" />
 
-# Wizaki Stack
+# wizaki stack
 
-## Skills
+the following are the set of agentic skills built using a bottom-up approach that have proven useful to overcome real development hurdles.
 
-[propose-design](skills/propose-design/SKILL.md) builds interactive alternatives for a page or feature in a separate prototype. Compare designs in a local preview, mark your favorites and ask for variations. The skill leaves production code untouched.
+feel free to do whatever you feel like it with these.
 
-Try this prompt in Codex.
+## what the skills?
 
-```text
-$propose-design Explore three layouts for the checkout page. Keep the order summary visible on mobile.
-```
+| skills | what it do? |
+|---|---|
+| `propose-design` | given a bounded design to build, it will provide an interface to evaluate, iterate and develop your ideas in an iterative maner. |
 
-## Link a local checkout
+## install
 
-Run these commands from the repository root on macOS or Linux. The link lets Codex use your local edits.
+with node.js 22.20 or later, run the command for your agent to install all skills globally.
+
+**codex**
 
 ```sh
-mkdir -p "$HOME/.agents/skills"
-ln -s "$PWD/skills/propose-design" "$HOME/.agents/skills/"
+npx skills add Blobosle/wizaki-stack --skill '*' -a codex -g
 ```
 
-## Test propose-design
+**claude code**
 
-Run `node tests/smoke.mjs` with Node.js and npm. The test creates a temporary prototype, runs the template tests, builds the examples and checks the local preview over HTTP.
+```sh
+npx skills add Blobosle/wizaki-stack --skill '*' -a claude-code -g
+```
 
-## Add a skill
+to install only for one project, remove `-g` and run the command from that project's root.
 
-Create `skills/<name>/SKILL.md` and link it under [Skills](#skills). Keep any references, scripts and assets in the same skill directory.
