@@ -7,7 +7,7 @@ import { promisify } from 'node:util'
 import { createRequire } from 'node:module'
 
 const cwd = mkdtempSync(join(tmpdir(), 'iteration-test-'))
-const initializer = join(import.meta.dirname, '../skills/propose-design/scripts/init.mts')
+const initializer = join(import.meta.dirname, '../scripts/init.mts')
 const fixtures = join(import.meta.dirname, 'fixtures')
 const init = () => execFileSync(process.execPath, [initializer, cwd], {stdio:'pipe'})
 init()
