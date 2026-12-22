@@ -8,10 +8,11 @@ nav, section, .restore, aside {
 nav { display:flex; align-items:center; box-sizing:border-box; width:min(336px,100vw - 24px) }
 .name { flex:1; min-width:0; margin:0 6px; overflow:hidden; text-align:center; font-weight:500; line-height:36px }
 .name span { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.name[data-full] { text-align:left }
 .name:focus-visible { outline:2px solid #ffce75; border-radius:6px }
 @media (prefers-reduced-motion:no-preference) {
   .name[data-full]:is(:hover,:focus-visible) span {
-    overflow:visible; text-overflow:clip; animation:reveal 0s linear 300ms forwards;
+    overflow:visible; text-overflow:clip; animation:reveal var(--duration) linear 300ms forwards;
   }
   @keyframes reveal { to { transform:translateX(var(--offset)) } }
 }

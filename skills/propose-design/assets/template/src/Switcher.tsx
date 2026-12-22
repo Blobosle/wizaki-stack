@@ -26,7 +26,7 @@ function DesignName({text}: {text:string}) {
 
   const motion = {
     '--offset':-overflow+'px',
-    animationDuration:Math.max(0.5, overflow / 48)+'s'
+    '--duration':Math.max(0.5, overflow / 48)+'s'
   } as CSSProperties
   return <strong className={styles.name} tabIndex={overflow ? 0 : undefined} data-full={overflow ? text : undefined}>
     <span ref={label} style={motion}>{text}</span>
