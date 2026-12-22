@@ -10,7 +10,7 @@ Feel free to do whatever you feel like it with these.
 
 | skills | what it do? | focus |
 |---|---|---|
-| `propose-design` | Given a bounded design to build, it will provide an interface to evaluate, iterate and develop your ideas in an iterative maner. | UI/UX and frontend development |
+| `propose-design` | Given a bounded design to build, it will provide an interface to evaluate, iterate and develop your ideas in an isolated environment. | UI/UX and frontend development |
 
 
 ## Install
