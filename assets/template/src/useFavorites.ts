@@ -1,4 +1,7 @@
 import {useCallback, useEffect, useRef, useState} from 'react'
+import {designs} from './registry'
+
+const designIds = new Set(designs.map(item => item.id))
 
 export function useFavorites() {
   const [favorites, setFavorites] = useState<number[]>([])
@@ -15,7 +18,8 @@ export function useFavorites() {
           method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(edit)
         })
         if (!response.ok) throw Error('Favorites unavailable')
-        setFavorites(await response.json())
+        const ids:number[] = await response.json()
+        setFavorites(ids.filter(id => designIds.has(id)))
         setError(false)
         if (edit) channel.current?.postMessage('changed')
       } catch {

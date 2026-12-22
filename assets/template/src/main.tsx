@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState} from 'react'
+import {useEffect, useEffectEvent, useRef, useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {designs} from './registry'
 import {resolveView} from './routes.mjs'
@@ -6,30 +6,32 @@ import {Switcher} from './Switcher'
 import {useFavorites} from './useFavorites'
 
 function Shell() {
-  const [path, setPath] = useState(location.pathname)
+  const [{path, selectedId}, setRoute] = useState<{path:string, selectedId?:number}>({
+    path:location.pathname
+  })
   const frame = useRef<HTMLIFrameElement>(null)
   const marks = useFavorites()
-  const view = resolveView(designs, marks.favorites, path)
+  const view = resolveView(designs, marks.favorites, path, selectedId)
   const {current, index, marked} = view
 
+  const back = useEffectEvent(() => navigate(location.pathname))
   useEffect(() => {
-    const back = () => setPath(location.pathname)
     window.addEventListener('popstate', back)
     return () => window.removeEventListener('popstate', back)
   }, [])
 
   useEffect(() => {
-    if (!current) return
-    const canonical = marked ? '/marked/'+(index+1) : '/'+current.id
-    if (path !== canonical) {
-      history.replaceState(null, '', canonical)
-      setPath(canonical)
-    }
-  }, [path, current, index, marked])
+    if (selectedId !== undefined && marks.busy) return
+    const canonical = !current ? path : marked ? '/marked/'+(index+1) : '/'+current.id
+    if (path !== canonical) history.replaceState(null, '', canonical)
+    if (path !== canonical || selectedId !== undefined) setRoute({path:canonical})
+  }, [path, current, index, marked, selectedId, marks.busy])
 
   function navigate(next:string) {
     if (next !== location.pathname) history.pushState(null, '', next)
-    setPath(next)
+    // A pending unmark can shift the position of the design just selected.
+    const pending = marks.busy ? resolveView(designs, marks.favorites, next) : undefined
+    setRoute({path:next, selectedId:pending?.marked ? pending.current?.id : undefined})
   }
 
   return <>

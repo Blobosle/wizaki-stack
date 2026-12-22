@@ -1,7 +1,12 @@
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { hash } from 'node:crypto'
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
 const positive = n => Number.isSafeInteger(n) && n > 0
+
+export function prototypeMarker(root) {
+  return '<!-- prototype: ' + hash('sha256', realpathSync(root)) + ' -->'
+}
 
 export function entries(root) {
   const pages = ['index.html']
@@ -9,6 +14,8 @@ export function entries(root) {
   if (!existsSync(dir)) return pages
   const ids = new Set()
   for (const folder of readdirSync(dir, {withFileTypes:true})) {
+    if (folder.isSymbolicLink() && statSync(join(dir, folder.name), {throwIfNoEntry:false})?.isDirectory())
+      throw Error('Iteration directory cannot be a symbolic link: iterations/' + folder.name)
     if (!folder.isDirectory()) continue
     const path = 'iterations/' + folder.name
     const id = Number(folder.name)
