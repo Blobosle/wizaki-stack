@@ -1,0 +1,22 @@
+\documentclass{article}
+\usepackage{hyperref}
+\title{Half the remaining distance}
+\begin{document}
+\maketitle
+
+Suppose the blinds have one metre left to travel. Each command closes half the gap.
+
+\section{Adding the steps}\label{sum}
+After $n$ commands the total distance in metres is
+\[
+  \sum_{k=1}^{n} 2^{-k} = 1 - 2^{-n}.
+\]
+The remaining gap tends to zero.
+
+\section{Feedback}
+\begin{verbatim}
+Controller <-> Motor
+\end{verbatim}
+The motor reports its position to the controller after each command.
+Return to \href{paths.md\#reading-a-signal}{the sensors}.
+\end{document}

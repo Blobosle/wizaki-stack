@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="$if(lang)$$lang$$else$en$endif$">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$pagetitle$</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/reader.css">
+  <script defer src="/reader.js"></script>
+</head>
+<body>
+  <a class="skip" href="#echo:top">Skip to article</a>
+  <main id="echo:top" tabindex="-1">
+    $if(filename)$<div class="documents"><a href="/documents.html">Documents</a> / $filename$</div>$endif$
+    <header>
+      <h1$if(titleid)$ id="$titleid$"$endif$>$title$</h1>
+      $if(author)$<p>$for(author)$$author$$sep$, $endfor$</p>$endif$
+      $if(date)$<p>$date$</p>$endif$
+    </header>
+    $if(table-of-contents)$
+    <nav aria-label="Table of contents">
+      <button type="button" aria-expanded="true" aria-controls="echo:contents" aria-label="Hide contents">
+        <svg width="17" height="17" viewBox="0 0 18 18" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <path d="M1 4h2m2 0h12M1 9h2m2 0h12M1 14h2m2 0h12"/>
+        </svg>
+        <span>Contents</span><span class="action">Hide</span>
+        <svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.6" fill="none" aria-hidden="true">
+          <path d="m2 9 5-5 5 5"/>
+        </svg>
+      </button>
+      <div class="fold" id="echo:contents">
+        <div class="viewport">
+          <div class="track">
+            <a href="#echo:top">Introduction</a>
+            $table-of-contents$
+          </div>
+        </div>
+      </div>
+    </nav>
+    $endif$
+    <article>$body$</article>
+  </main>
+</body>
+</html>

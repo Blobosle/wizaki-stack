@@ -1,0 +1,151 @@
+/* Fine Line, iteration 051. Keep the Echo column and the vertical rail. */
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  background: white;
+  color: #2d2b4b;
+  font: 1.125rem/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  overflow-wrap: anywhere;
+}
+main {
+  width: calc(100% - 2.5rem);
+  max-width: 40rem;
+  margin: auto;
+  padding: 4rem 0 max(96px, env(safe-area-inset-bottom));
+}
+@media (max-width: 40rem) { main { padding-top: 2.5rem } }
+[id] { scroll-margin-top: 1.25rem }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 4px }
+.skip { position: fixed; top: -10rem; left: 1rem; padding: .6rem 1rem; background: white }
+.skip:focus { top: 1rem }
+header, h2 { border-bottom: 3px dashed #997b9d }
+header { margin-bottom: 1.5rem; padding-bottom: 1rem }
+h1, h2 {
+  margin: 0;
+  color: #504d7e;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(2.25rem, 7vw, 2.75rem);
+  text-shadow: 0 -2px #c9f0c7, 2px 2px #c894c8;
+}
+header p { margin: 1rem 0 0; color: #504d7e; font-size: 1rem; font-weight: 500; text-transform: uppercase }
+h2 { padding-bottom: .75rem; margin-bottom: 1.25rem; font-size: clamp(1.875rem, 6vw, 2.25rem) }
+.documents { margin-bottom: 1rem; font-size: .9rem; color: #504d7e }
+summary, button { cursor: pointer }
+a { color: inherit; text-decoration: none }
+article a, .documents a, nav a:is(:hover, :focus-visible) {
+  color: #81367e;
+  text-decoration: underline;
+  text-underline-offset: .15em;
+  text-decoration-thickness: .07em;
+}
+h2 a:not(:hover, :focus-visible) { color: inherit; text-decoration: none }
+article a:hover { color: #352075 }
+section:focus-visible, main:focus-visible { outline: none }
+section:focus-visible > h2 { text-decoration: underline #c894c8; text-underline-offset: .14em }
+:where(article) :where(p, ul, ol, figure, pre, blockquote, table) { margin: 0 }
+:is(article, section, li) > * + * { margin-top: 1.05em }
+article > section:not(:first-child) { margin-top: 3rem }
+article :is(ul, ol) { padding-inline-start: 1.5em }
+article li + li { margin-top: .35em }
+article :is(h3,h4,h5,h6) { margin-block: 1.65em .65em; font-size: 1.14em; line-height: 1.32 }
+blockquote { border-inline-start: 3px solid; padding-inline-start: 1.2em; font-style: italic }
+img { display: block; max-width: 100%; height: auto; margin: auto }
+figcaption { margin-top: .6rem; font-size: .78em; line-height: 1.5 }
+table, pre, math[display="block"], .diagram { max-width: 100%; overflow-x: auto }
+math[display="block"] { padding-block: .6em; font-size: 1.1em }
+.diagram { padding: .55rem 0 }
+.diagram math { min-width: max-content; padding: .35em .2em; font-size: 1.25rem }
+.diagram mtext { font-family: "Times New Roman", serif }
+.diagram mo { margin-inline: .38em; font-size: 1.3em }
+table, pre { display: block; font-size: .85em; line-height: 1.55 }
+table { border-collapse: collapse }
+th,td { padding: .55em .75em; border-bottom: 1px solid #2d2b4b47; white-space: nowrap }
+pre, :not(pre) > code { background: #2d2b4b12; border-radius: .2em }
+pre { padding: 1em; tab-size: 2 }
+:not(pre) > code { padding: .1em .25em; font-size: .9em }
+
+nav {
+  color: #504d7e;
+  background: white;
+  font-size: .9375rem;
+  line-height: 1.35;
+  margin: -.75rem 0 1.25rem;
+}
+nav button {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  font-family: inherit;
+  font-size: .875rem;
+  font-weight: 650;
+  letter-spacing: .01em;
+}
+.action { margin-left: auto; color: #81367e; font-weight: 500 }
+button:is(:hover, :focus-visible) .action { text-decoration: underline; text-underline-offset: .2em }
+button svg:last-child { transition: transform .24s ease }
+[aria-expanded="false"] { width: fit-content; margin-left: auto }
+[aria-expanded="false"] svg:last-child { transform: rotate(180deg) }
+[aria-expanded="false"] span:first-of-type { display: none }
+nav :focus-visible { outline-offset: -2px }
+.fold {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows .32s cubic-bezier(.2,.75,.25,1), opacity .2s;
+}
+.fold[inert] { grid-template-rows: 0fr; opacity: 0 }
+.viewport {
+  min-height: 0;
+  max-height: 44dvh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #c894c8 transparent;
+}
+@media (min-width: 72rem) and (min-height: 22rem) {
+  nav {
+    position: fixed;
+    top: 12vh;
+    left: calc(50% + 22.25rem);
+    width: min(16rem, 50% - 23.5rem);
+    margin: 0;
+  }
+  .viewport { max-height: calc(88dvh - 96px - 2.75rem) }
+}
+.track { position: relative; transition: opacity 180ms ease, transform 240ms ease-out }
+[inert] .track { opacity: 0; transform: translateY(-.4rem) }
+.track::before, .track::after {
+  content: "";
+  position: absolute;
+  inset: .625rem auto .625rem .625rem;
+  width: 1px;
+  background: #e7dfe9;
+  pointer-events: none;
+}
+.track::after {
+  width: 2px;
+  height: calc(var(--h, 1.25rem) - 1.25rem);
+  background: #81367e;
+  transform: translateY(var(--y, 0px));
+  transition: transform 280ms ease, height 280ms ease;
+}
+nav ul { margin: 0; padding: 0; list-style: none }
+nav a { display: block; padding: .75rem .5rem .75rem 1.75rem; transition: color 160ms ease }
+nav a[aria-current] { color: #81367e; font-weight: 600 }
+nav a:is(:hover, :focus-visible) { color: #2d2b4b; text-decoration-color: #c894c8 }
+@media (prefers-reduced-motion: no-preference) {
+  html, .viewport { scroll-behavior: smooth }
+  section:target > h2 { animation: arrival 1.3s ease-out }
+}
+@keyframes arrival { 0%, 38% { border-color: #4d977c; color: #81367e } }
+@media (prefers-reduced-motion: reduce) { * , *::after { transition: none !important } }
+@media print { nav, .documents { display: none } }
